@@ -144,6 +144,7 @@
       <button id="sidebar-toggle" type="button" aria-controls="channel-sidebar" aria-expanded="true" hidden>Hide channels</button>
       <button id="play-pause" type="button" title="Pause live stream">Pause</button>
       <button id="fullscreen" type="button" hidden>Full screen</button>
+      <a id="android-settings" href="intent:#Intent;action=android.settings.SETTINGS;end" hidden>Open Settings</a>
     </div>
   </header>
   <nav id="channel-sidebar" aria-labelledby="channel-list-title">
@@ -198,6 +199,9 @@
   const isPhone = navigator.userAgentData?.mobile === true ||
     /Mobi|iPhone|iPod/i.test(navigator.userAgent);
   sidebarToggle.hidden = isPhone;
+  const isAndroid = navigator.userAgentData?.platform === 'Android' ||
+    /Android/i.test(navigator.userAgent);
+  document.getElementById('android-settings').hidden = !(isPhone && isAndroid);
   sidebarToggle.addEventListener('click', () => {
     sidebar.hidden = !sidebar.hidden;
     viewer.classList.toggle('sidebar-collapsed', sidebar.hidden);
