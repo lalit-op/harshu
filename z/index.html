@@ -195,7 +195,9 @@
   const videoScreen = document.getElementById('video-screen');
   const fullscreen = document.getElementById('fullscreen');
 
-  sidebarToggle.hidden = false;
+  const isPhone = navigator.userAgentData?.mobile === true ||
+    /Mobi|iPhone|iPod/i.test(navigator.userAgent);
+  sidebarToggle.hidden = isPhone;
   sidebarToggle.addEventListener('click', () => {
     sidebar.hidden = !sidebar.hidden;
     viewer.classList.toggle('sidebar-collapsed', sidebar.hidden);
