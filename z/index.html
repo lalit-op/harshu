@@ -142,6 +142,7 @@
     <h1 id="channel-title" aria-live="polite">Sony SAB</h1>
     <div class="actions">
       <button id="sidebar-toggle" type="button" aria-controls="channel-sidebar" aria-expanded="true" hidden>Hide channels</button>
+      <button id="play-pause" type="button" title="Pause live stream">Pause</button>
       <button id="fullscreen" type="button" hidden>Full screen</button>
     </div>
   </header>
@@ -158,7 +159,7 @@
   </nav>
   <section id="video-screen" class="screen" aria-label="Video player">
     <div class="video-stage">
-      <iframe id="player" sandbox="allow-scripts allow-same-origin" src="https://suniliv.pages.dev/pind?id=sab-hd" title="Sony SAB player" allow="autoplay; fullscreen 'none'; encrypted-media; picture-in-picture"></iframe>
+      <iframe id="player" sandbox="allow-scripts allow-same-origin" src="https://suniliv.pages.dev/pind?id=sab-hd" title="Sony SAB player" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
       <div class="fullscreen-channels" role="group" aria-label="Fullscreen channel controls">
         <details id="fullscreen-channel-menu">
           <summary class="channel" aria-label="Channels" title="Channels">
@@ -180,6 +181,16 @@
   const player = document.getElementById('player');
   const title = document.getElementById('channel-title');
   const sidebar = document.getElementById('channel-sidebar');
+  const playPause = document.getElementById('play-pause');
+  function updatePlaybackButton() {
+    const paused = player.src === 'about:blank';
+    playPause.textContent = paused ? 'Play' : 'Pause';
+    playPause.title = paused ? 'Return to live stream' : 'Pause live stream';
+  }
+  playPause.addEventListener('click', () => {
+    player.src = player.src === 'about:blank' ? channels[activeIndex].dataset.url : 'about:blank';
+    updatePlaybackButton();
+  });
   const sidebarToggle = document.getElementById('sidebar-toggle');
   const videoScreen = document.getElementById('video-screen');
   const fullscreen = document.getElementById('fullscreen');
@@ -218,6 +229,7 @@
     title.textContent = channel.textContent;
     player.title = channel.textContent + ' player';
     player.src = channel.dataset.url;
+    updatePlaybackButton();
   }
 
   channels.forEach((channel, index) => {
