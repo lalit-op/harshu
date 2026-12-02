@@ -96,7 +96,14 @@
     left: max(12px, env(safe-area-inset-left));
     display: block;
   }
-  .fullscreen-channels summary { list-style: none; }
+  .fullscreen-channels summary {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    list-style: none;
+  }
   .fullscreen-channels summary::-webkit-details-marker { display: none; }
   .fullscreen-channels button, .fullscreen-channels summary { background: #111c32; }
   #fullscreen-channel-list {
@@ -151,7 +158,11 @@
       <iframe id="player" sandbox="allow-scripts allow-same-origin" src="https://suniliv.pages.dev/pind?id=sab-hd" title="Sony SAB player" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
       <div class="actions fullscreen-channels" role="group" aria-label="Fullscreen channel controls">
         <details id="fullscreen-channel-menu">
-          <summary class="channel">Channels</summary>
+          <summary class="channel" aria-label="Channels" title="Channels">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>
+            </svg>
+          </summary>
           <ul id="fullscreen-channel-list"></ul>
         </details>
       </div>
