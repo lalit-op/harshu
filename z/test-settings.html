@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android Settings Link Test</title>
+<style>
+  body { max-width: 35rem; margin: auto; padding: 1.25rem; font: 1rem/1.5 system-ui, sans-serif; }
+  a { display: block; padding: .75rem; margin: .75rem 0; border: 1px solid; border-radius: .5rem; }
+  #result { padding: .75rem; background: #fff3cd; color: #222; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Android Settings link test</h1>
+  <p>Open this page in Chrome or Samsung Internet on Android. Tap a link to see whether the Settings app opens.</p>
+  <p id="result" role="status" hidden></p>
+  <a id="main-settings" href="intent:#Intent;action=android.settings.SETTINGS;end">Open main Settings</a>
+  <a id="network-settings" href="intent:#Intent;action=android.settings.WIRELESS_SETTINGS;end">Open network settings</a>
+  <a id="legacy-settings" href="intent://com.android.settings/#Intent;scheme=android-app;end">Try legacy Android app link (unverified)</a>
+</main>
+<script>
+  const links = document.querySelectorAll('main a');
+  for (const link of links) {
+    const fallback = new URL(window.location.pathname, window.location.origin);
+    fallback.searchParams.set('fallback', link.id);
+    link.href = link.getAttribute('href').replace(/;end$/, () =>
+      ';S.browser_fallback_url=' + encodeURIComponent(fallback.href) + ';end');
+  }
+
+  const attempted = new URLSearchParams(window.location.search).get('fallback');
+  const failedLink = Array.from(links).find(link => link.id === attempted);
+  if (failedLink) {
+    const result = document.getElementById('result');
+    result.textContent = failedLink.textContent + ' returned to this page. The browser did not open Settings.';
+    result.hidden = false;
+  }
+</script>
+</body>
+</html>
