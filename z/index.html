@@ -144,9 +144,7 @@
       <button id="sidebar-toggle" type="button" aria-controls="channel-sidebar" aria-expanded="true" hidden>Hide channels</button>
       <button id="play-pause" type="button" title="Pause live stream">Pause</button>
       <button id="fullscreen" type="button" hidden>Full screen</button>
-      <a id="connection-settings" href="intent:#Intent;action=android.settings.WIRELESS_SETTINGS;end" hidden>Connection settings</a>
     </div>
-    <small id="connection-settings-status" role="status" hidden></small>
   </header>
   <nav id="channel-sidebar" aria-labelledby="channel-list-title">
     <h2 id="channel-list-title">Channels</h2>
@@ -244,31 +242,6 @@
   });
 
   const mobileInput = window.matchMedia('(hover: none) and (pointer: coarse)');
-  const connectionSettings = document.getElementById('connection-settings');
-  const connectionSettingsStatus = document.getElementById('connection-settings-status');
-  const isAndroid = /Android/i.test(navigator.userAgent) ||
-    navigator.userAgentData?.platform === 'Android' ||
-    (mobileInput.matches && /SamsungBrowser/i.test(navigator.userAgent));
-
-  if (isAndroid) {
-    connectionSettings.hidden = false;
-    let settingsLaunchTimer;
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) clearTimeout(settingsLaunchTimer);
-    });
-
-    connectionSettings.addEventListener('click', () => {
-      clearTimeout(settingsLaunchTimer);
-      connectionSettingsStatus.hidden = true;
-      settingsLaunchTimer = setTimeout(() => {
-        if (document.hidden) return;
-        connectionSettingsStatus.textContent = 'If Settings did not open, your browser may have blocked the shortcut.';
-        connectionSettingsStatus.hidden = false;
-      }, 1800);
-    });
-  }
-
   const canFullscreen = document.fullscreenEnabled && videoScreen.requestFullscreen;
   const mobileExit = document.getElementById('mobile-exit');
 
