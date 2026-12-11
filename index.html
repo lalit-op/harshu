@@ -241,6 +241,13 @@
     #fullscreen-channel-list button.channel { min-height:44px; }
   }
 
+  /* Phone fullscreen uses the outer player, not the embedded frame. */
+  .screen.mobile-fullscreen { width:100%; height:100dvh; max-height:none; }
+  .screen.mobile-fullscreen .fullscreen-channels { display:block; position:absolute; z-index:1002; top:max(8px,env(safe-area-inset-top)); left:max(8px,env(safe-area-inset-left)); }
+  .screen.mobile-fullscreen .fullscreen-channels summary { width:44px; height:44px; touch-action:manipulation; }
+  .screen.mobile-fullscreen #fullscreen-channel-list { max-height:calc(100dvh - 76px - env(safe-area-inset-bottom)); }
+  .screen.mobile-fullscreen .mobile-exit { z-index:1003; }
+  body.feather-fullscreen { overflow:hidden; }
 </style>
 </head>
 <body>
@@ -261,7 +268,7 @@
        <li><button class="channel" type="button" data-number="02" data-url="https://giotv-6op.pages.dev/pind?id=474">Sony Pal</button></li>
        <li><button class="channel" type="button" data-number="03" data-url="https://giotv-6op.pages.dev/pind?id=1373">Disney Channel</button></li>
        <li><button class="channel" type="button" data-number="04" data-url="https://giotv-6op.pages.dev/pind?id=1391">Hungama TV</button></li>
-       <li><button class="channel" type="button" data-number="05" data-url="https://giotv-6op.pages.dev/pind?id=872">Sony YAY!</button></li>
+       <li><button class="channel" type="button" data-number="05" data-url="https://suniliv.pages.dev/pind?id=sony-yay">Sony YAY!</button></li>
        <li><button class="channel" type="button" data-number="06" data-url="https://giotv-6op.pages.dev/pind?id=1392">Super Hungama</button></li>
        <li><button class="channel" type="button" data-number="07" data-url="https://giotv-6op.pages.dev/pind?id=144">Colors HD</button></li>
        <li><button class="channel" type="button" data-number="08" data-url="https://giotv-6op.pages.dev/pind?id=279">Colors Rishtey</button></li>
@@ -269,7 +276,7 @@
        <li class="backup-divider" aria-hidden="true">BACKUP CHANNELS</li>
        <li class="backup-start"><button class="channel" type="button" data-number="10" data-url="https://suniliv.pages.dev/pind?id=sab-hd">Sony SAB 2</button></li>
        <li><button class="channel" type="button" data-number="11" data-url="https://suniliv.pages.dev/pind?id=sony-pal">Sony Pal 2</button></li>
-       <li><button class="channel" type="button" data-number="12" data-url="https://suniliv.pages.dev/pind?id=sony-yay">Sony YAY! 2</button></li>
+       <li><button class="channel" type="button" data-number="12" data-url="https://giotv-6op.pages.dev/pind?id=872">Sony YAY! 2</button></li>
        <li><button class="channel" type="button" data-number="13" data-url="https://suniliv.pages.dev/pind?id=bbc-earth">BBC Earth</button></li>
        <li><button class="channel" type="button" data-number="14" data-url="https://suniliv.pages.dev/pind?id=sony-max-hd">Sony MAX</button></li>
        <li><button class="channel" type="button" data-number="15" data-url="https://suniliv.pages.dev/pind?id=sony-wah">Sony Wah</button></li>
@@ -385,7 +392,13 @@
   const canFullscreen = document.fullscreenEnabled && videoScreen.requestFullscreen;
   const mobileExit = document.getElementById('mobile-exit');
 
+  const usePhoneFullscreen = isPhone || mobileInput.matches;
+  if (usePhoneFullscreen) {
+    player.removeAttribute('allowfullscreen');
+    player.setAttribute('allow', 'autoplay; fullscreen \'none\'; encrypted-media; picture-in-picture');
+  }
   mobileExit.addEventListener('click', () => {
+    document.body.classList.remove('feather-fullscreen');
     videoScreen.classList.remove('mobile-fullscreen');
     fullscreenMenu.open = false;
     fullscreen.focus();
@@ -395,10 +408,10 @@
     if (document.fullscreenElement !== videoScreen) fullscreenMenu.open = false;
   });
 
-  if (canFullscreen || mobileInput.matches) {
+  if (canFullscreen || usePhoneFullscreen) {
     fullscreen.hidden = false;
     fullscreen.addEventListener('click', async () => {
-      if (canFullscreen) {
+      if (canFullscreen && !usePhoneFullscreen) {
         try {
           await videoScreen.requestFullscreen();
           if (mobileInput.matches && screen.orientation?.lock) {
@@ -412,6 +425,7 @@
           }
         }
       }
+      document.body.classList.add('feather-fullscreen');
       videoScreen.classList.add('mobile-fullscreen');
       mobileExit.focus();
     });
