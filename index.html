@@ -6,248 +6,18 @@
 <meta name="theme-color" content="#020617">
 <title>Live TV | Feather</title>
 <style>
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #020617; color: #f8fafc; font: 16px system-ui, sans-serif; }
-  .viewer {
-    display: grid;
-    grid-template: auto minmax(0, 1fr) / minmax(180px, 248px) minmax(0, 1fr);
-    height: 100vh;
-    height: 100dvh;
-    background: #020617;
-  }
-  .viewer.sidebar-collapsed { grid-template-columns: minmax(0, 1fr); }
-  header {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-    padding: 12px 16px;
-    border-bottom: 1px solid #26324a;
-  }
-  h1, h2 { margin: 0; }
-  h1 { font-size: 18px; }
-  h2 { font-size: 13px; color: #cbd5e1; }
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  button, a { font: inherit; }
-  .actions > *, .channel {
-    border: 1px solid #334155;
-    border-radius: 10px;
-    background: #111c32;
-    color: #f8fafc;
-    padding: 9px 12px;
-    text-decoration: none;
-    cursor: pointer;
-  }
-  .actions > * { font-size: 13px; }
-  :focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
-  nav { padding: 14px 12px; overflow: auto; border-right: 1px solid #26324a; }
-  ul { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
-  .channel { display: block; width: 100%; text-align: left; }
-  .channel:hover, .actions > *:hover { background: #1e293b; }
-  .channel[aria-current="true"] { background: #253460; border-color: #a5b4fc; font-weight: 650; }
-  .screen { background: #000; min-width: 0; min-height: 0; }
-  .screen:fullscreen { width: 100%; height: 100%; aspect-ratio: auto; }
-  .video-stage { position: relative; width: 100%; height: 100%; }
-  .screen.mobile-fullscreen {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    aspect-ratio: auto;
-  }
-  .screen:is(:fullscreen, .mobile-fullscreen) { overflow: hidden; }
-  .mobile-exit { display: none; }
-  .mobile-fullscreen .mobile-exit {
-    display: block;
-    position: absolute;
-    z-index: 1;
-    top: 12px;
-    right: 12px;
-  }
-  @media (hover: none) and (pointer: coarse) {
-    .screen:is(:fullscreen, .mobile-fullscreen) .video-stage {
-      display: grid;
-      place-items: center;
-      container-type: size;
-    }
-    .screen:is(:fullscreen, .mobile-fullscreen) iframe {
-      width: min(100%, calc(100cqh * 16 / 9));
-      height: auto;
-      aspect-ratio: 16 / 9;
-    }
-  }
-  @media (hover: none) and (pointer: coarse) and (orientation: portrait) {
-    .screen:is(:fullscreen, .mobile-fullscreen) .video-stage {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 100vh;
-      width: 100dvh;
-      height: 100vw;
-      transform: translate(-50%, -50%) rotate(90deg);
-    }
-  }
-  .fullscreen-channels { display: none; }
-  .screen:is(:fullscreen, .mobile-fullscreen) .fullscreen-channels {
-    position: absolute;
-    z-index: 2;
-    top: max(12px, env(safe-area-inset-top));
-    left: max(12px, env(safe-area-inset-left));
-    display: block;
-  }
-  .fullscreen-channels summary {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    border-radius: 8px;
-    border-color: #64748b;
-    color: #fff;
-    list-style: none;
-  }
-  .fullscreen-channels summary::-webkit-details-marker { display: none; }
-  .fullscreen-channels button, .fullscreen-channels summary { background: #111c32; }
-  #fullscreen-channel-list {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
-    width: 220px;
-    max-height: 60vh;
-    max-height: min(60vh, 75cqh);
-    overflow: auto;
-    padding: 10px;
-    margin: 0;
-    background: #020617;
-    border: 1px solid #334155;
-    border-radius: 12px;
-  }
-  iframe { display: block; width: 100%; height: 100%; border: 0; }
-  [hidden] { display: none !important; }
-  @media (max-width: 680px) and (orientation: portrait) {
-    .viewer { grid-template: auto auto minmax(0, 1fr) / 1fr; }
-    header { grid-column: auto; }
-    .screen { grid-row: 2; aspect-ratio: 16 / 9; }
-    .viewer.sidebar-collapsed { grid-template-rows: auto minmax(0, 1fr); }
-    .viewer.sidebar-collapsed .screen { aspect-ratio: auto; }
-    nav { grid-row: 3; border-right: 0; border-top: 1px solid #26324a; }
-    ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-
-  /* Responsive channel browser */
-  .viewer { grid-template: auto minmax(0,1fr) / clamp(220px,23vw,320px) minmax(0,1fr); overflow:hidden; }
-  header { background:#0b1220; }
-  #channel-sidebar { min-height:0; min-width:0; padding:0 12px 16px; background:#0b1220; overscroll-behavior:contain; scrollbar-width:thin; }
-  .channel-heading { position:sticky; top:0; z-index:3; background:#0b1220; padding:16px 3px 12px; display:flex; align-items:center; justify-content:space-between; }
-  .channel-heading h2 { font-size:16px; color:#f8fafc; }
-  .channel-count { color:#94a3b8; font-size:12px; }
-  #channels { grid-template-columns:1fr; gap:7px; margin:0; }
-  #channels li, #fullscreen-channel-list li { min-width:0; }
-  button.channel { display:flex; align-items:center; gap:10px; min-height:48px; padding:9px 12px; border:1px solid transparent; background:#152033; border-radius:12px; overflow-wrap:anywhere; }
-  button.channel::before { content:attr(data-number); flex:0 0 28px; text-align:center; font-size:11px; color:#94a3b8; font-variant-numeric:tabular-nums; }
-  button.channel[aria-current=true] { background:#18365a; border-color:#60a5fa; color:#fff; }
-  button.channel[aria-current=true]::before { color:#93c5fd; }
-  #channels li.backup-start { margin-top:8px; border-top:1px solid #334155; padding-top:12px; }
-  #channels li.backup-start::before { content:'BACKUP CHANNELS'; display:block; color:#94a3b8; font-size:10px; letter-spacing:1.3px; margin:0 0 9px 5px; }
-  #fullscreen-channel-list { grid-template-columns:1fr; width:min(280px,75vw); max-height:65vh; }
-  @media (max-width:760px) and (orientation:portrait) {
-    .viewer { grid-template:auto auto minmax(0,1fr) / minmax(0,1fr); }
-    header { padding:10px 12px; gap:8px; }
-    .actions { gap:6px; }
-    .actions > * { padding:8px 10px; }
-    .screen { grid-row:2; aspect-ratio:16/9; }
-    #channel-sidebar { grid-row:3; border-right:0; border-top:1px solid #26324a; }
-    #channels { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    #channels li.backup-start { margin:0; padding:0; border:0; }
-    #channels li.backup-start::before { display:none; }
-    button.channel { font-size:13px; gap:5px; padding:8px; }
-    button.channel::before { flex-basis:22px; }
-    .viewer.sidebar-collapsed { grid-template: auto minmax(0,1fr) / minmax(0,1fr); }
-    .viewer.sidebar-collapsed .screen { aspect-ratio:auto; }
-  }
-  @media (max-width:950px) and (orientation:landscape) { .viewer { grid-template-columns:clamp(160px,29vw,240px) minmax(0,1fr); } .viewer.sidebar-collapsed { grid-template-columns:minmax(0,1fr); } }
-  @media (max-width:340px) { #channels { grid-template-columns:1fr; } }
-
-  /* Keep fullscreen controls outside the rotated video stage. */
-  .screen { position:relative; }
-  .screen.mobile-fullscreen { position:fixed; }
-  .screen:is(:fullscreen,.mobile-fullscreen) .fullscreen-channels { z-index:20; top:max(12px,env(safe-area-inset-top)); left:max(12px,env(safe-area-inset-left)); }
-  .fullscreen-channels summary { display:flex; align-items:center; gap:8px; width:auto; height:46px; padding:0 14px; background:#111c32; border:1px solid #64748b; border-radius:12px; cursor:pointer; box-shadow:0 4px 18px #0008; }
-  #fullscreen-channel-list { width:min(300px,calc(100vw - 32px)); max-height:calc(100dvh - 90px); overflow:auto; overscroll-behavior:contain; background:#0b1220; box-shadow:0 8px 30px #0009; }
-  .mobile-fullscreen .mobile-exit { z-index:21; }
-  @media (max-width:760px) and (pointer:coarse) { #sidebar-toggle { display:none !important; } }
-
-  /* Compact channel navigation across screen sizes. */
-  .viewer:not(.sidebar-collapsed) { grid-template-columns:clamp(175px,17vw,235px) minmax(0,1fr); }
-  #channel-sidebar { padding:0 8px 10px; scrollbar-color:#334155 #0b1220; }
-  .channel-heading { padding:10px 3px 8px; }
-  .channel-heading h2 { font-size:14px; }
-  .channel-count { font-size:11px; }
-  #channels, #fullscreen-channel-list { gap:4px; }
-  button.channel { min-height:32px; padding:5px 8px; gap:6px; font-size:13px; line-height:1.25; border-radius:7px; }
-  button.channel::before { flex-basis:22px; font-size:10px; }
-  #channels li.backup-start { margin-top:5px; padding-top:7px; }
-  #channels li.backup-start::before { margin-bottom:5px; }
-  .fullscreen-channels summary { display:grid; place-items:center; width:34px; height:34px; padding:0; border-radius:8px; }
-  #fullscreen-channel-list { width:min(220px,calc(100vw - 32px)); padding:7px; max-height:calc(100dvh - 70px); }
-  @media (max-width:760px) and (orientation:portrait) {
-    .viewer:not(.sidebar-collapsed) { grid-template-columns:minmax(0,1fr); }
-    #channels li.backup-start { margin:0; padding:0; }
-  }
-  @media (max-width:950px) and (orientation:landscape) {
-    .viewer:not(.sidebar-collapsed) { grid-template-columns:clamp(140px,23vw,190px) minmax(0,1fr); }
-  }
-  @media (pointer:coarse) { button.channel { min-height:40px; } .fullscreen-channels summary { width:40px; height:40px; } }
-  /* Final compact sidebar typography and content-height list. */
-  .channel-heading h2 { font-size:16px; }
-  button.channel { font-size:15px; line-height:1.2; }
-  button.channel::before { font-size:12px; }
-  #channels li.backup-start::before { font-size:12px; }
-  #channel-sidebar { align-self:start; max-height:100%; width:100%; }
-
-  /* Phone-only refinements; desktop layout stays unchanged. */
-  @media (max-width: 760px) and (orientation: portrait) {
-    .viewer:not(.sidebar-collapsed) { grid-template: auto auto minmax(0,1fr) / minmax(0,1fr); }
-    header { padding: max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left)); gap:6px; }
-    header h1 { font-size:16px; min-width:0; }
-    .actions { gap:5px; }
-    .actions > * { min-height:36px; padding:6px 9px; font-size:12px; }
-    #sidebar-toggle { display:none !important; }
-    .screen:not(:fullscreen):not(.mobile-fullscreen) { width:100%; aspect-ratio:16/9; }
-    #channel-sidebar { align-self:stretch; max-height:100%; padding:0 max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); touch-action:pan-y; }
-    .channel-heading { padding:10px 3px 8px; }
-    #channels { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
-    #channels button.channel { min-height:44px; font-size:14px; padding:6px; gap:5px; }
-    #channels button.channel::before { flex-basis:20px; font-size:11px; }
-    #channels li.backup-start { margin:0; padding:0; border:0; }
-    #channels li.backup-divider { grid-column:1/-1; color:#94a3b8; font-size:11px; letter-spacing:1px; padding:8px 4px 3px; border-top:1px solid #334155; margin-top:4px; }
-  }
-  .backup-divider { display:none; }
-  @media (max-width:760px) and (orientation:portrait) { #channels li.backup-divider { display:block; } }
-  @media (max-width:340px) and (orientation:portrait) { #channels { grid-template-columns:1fr; } }
-  @media (max-width: 1000px) and (orientation: landscape) and (pointer:coarse) {
-    #sidebar-toggle { display:none !important; }
-    .viewer:not(.sidebar-collapsed) { grid-template-columns:clamp(145px,24vw,190px) minmax(0,1fr); }
-    header { padding:5px 10px; }
-    header h1 { font-size:15px; }
-    .actions > * { padding:5px 9px; min-height:32px; }
-    #channel-sidebar { align-self:stretch; padding-bottom:env(safe-area-inset-bottom); touch-action:pan-y; }
-    #channels button.channel { min-height:36px; font-size:14px; }
-  }
-  @media (pointer:coarse) {
-    .fullscreen-channels summary { width:44px; height:44px; }
-    #fullscreen-channel-list { max-height:calc(100dvh - 80px - env(safe-area-inset-bottom)); touch-action:pan-y; }
-    #fullscreen-channel-list button.channel { min-height:44px; }
-  }
-
-  /* Phone fullscreen uses the outer player, not the embedded frame. */
-  .screen.mobile-fullscreen { width:100%; height:100dvh; max-height:none; }
-  .screen.mobile-fullscreen .fullscreen-channels { display:block; position:absolute; z-index:1002; top:max(8px,env(safe-area-inset-top)); left:max(8px,env(safe-area-inset-left)); }
-  .screen.mobile-fullscreen .fullscreen-channels summary { width:44px; height:44px; touch-action:manipulation; }
-  .screen.mobile-fullscreen #fullscreen-channel-list { max-height:calc(100dvh - 76px - env(safe-area-inset-bottom)); }
-  .screen.mobile-fullscreen .mobile-exit { z-index:1003; }
-  body.feather-fullscreen { overflow:hidden; }
+*{box-sizing:border-box}html,body{margin:0;background:#020617;color:#f8fafc;font:16px system-ui,sans-serif}button,a{font:inherit}button,a{touch-action:manipulation} [hidden]{display:none!important} :focus{outline:3px solid #60a5fa;outline-offset:2px} h1,h2{margin:0}h1{font-size:18px}h2{font-size:16px}
+.viewer{display:grid;grid-template: auto minmax(0,1fr)/clamp(175px,18vw,240px) minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden}.viewer.sidebar-collapsed{grid-template-columns:minmax(0,1fr)}header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#0b1220;border-bottom:1px solid #26324a}.actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.actions>*{display:inline-flex;align-items:center;justify-content:center;padding:8px 10px;background:#152033;border:1px solid #334155;border-radius:8px;color:inherit;text-decoration:none;font-size:13px;cursor:pointer}#android-settings{width:36px;height:36px;padding:0}#android-settings svg{width:19px;height:19px}
+#channel-sidebar{min-height:0;overflow:auto;padding:0 8px 10px;background:#0b1220;border-right:1px solid #26324a}.channel-heading{position:sticky;top:0;background:#0b1220;padding:12px 4px;z-index:1}ul{list-style:none;padding:0;margin:0;display:grid;gap:4px}.channel{display:flex;align-items:center;gap:6px;width:100%;min-height:36px;padding:6px 8px;text-align:left;background:#152033;color:inherit;border:1px solid transparent;border-radius:7px;font-size:15px;cursor:pointer}.channel:before{content:attr(data-number);flex:0 0 22px;color:#94a3b8;font-size:12px}.channel[aria-current=true]{background:#18365a;border-color:#60a5fa}.backup-divider{color:#94a3b8;font-size:11px;padding:8px 3px;border-top:1px solid #334155}.screen{position:relative;min-width:0;min-height:0;background:#000}.video-stage,iframe{width:100%;height:100%;border:0;display:block}.fullscreen-channels,.mobile-exit,.rotate-hint{display:none}
+.screen.active-fullscreen,.screen:fullscreen{width:100%;height:100%;margin:0;padding:0;background:#000;overflow:hidden;isolation:isolate}.screen.mobile-fullscreen{position:fixed;inset:0;z-index:1000;height:100vh;height:100dvh}.feather-fullscreen{overflow:hidden}.screen.active-fullscreen .video-stage{position:absolute;inset:0;z-index:0}.screen.phone-fullscreen .video-stage{display:flex;align-items:center;justify-content:center}.screen.phone-fullscreen iframe{width:100%;height:100%;max-width:177.7778vh;max-height:56.25vw}.screen.active-fullscreen .fullscreen-channels{display:block;position:absolute;z-index:10;top:8px;left:8px;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left))}#fullscreen-menu-button{display:grid;place-items:center;width:32px;height:32px;padding:0;background:#111827;color:white;border:1px solid #94a3b8;border-radius:7px;cursor:pointer}.hamburger-lines{display:flex;flex-direction:column;justify-content:space-between;width:17px;height:13px;pointer-events:none}.hamburger-lines span{height:2px;background:white;border-radius:2px}#fullscreen-channel-list{position:absolute;top:37px;left:0;width:180px;max-width:65vw;max-height:calc(100vh - 65px);max-height:calc(100dvh - 65px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;background:#0b1220;border:1px solid #334155;border-radius:8px;padding:5px;overscroll-behavior:contain}.screen.active-fullscreen .mobile-exit{display:flex;position:absolute;top:8px;right:8px;z-index:11}.phone-device .mobile-exit,.phone-fullscreen .mobile-exit{display:none!important}
+@media(max-width:760px) and (orientation:portrait){.viewer,.viewer.sidebar-collapsed{grid-template:auto auto auto/1fr;height:auto;min-height:100vh;overflow:visible}header{position:sticky;top:0;z-index:3;flex-wrap:wrap}h1{font-size:16px}.screen:not(.active-fullscreen){grid-row:2;aspect-ratio:16/9}#channel-sidebar{grid-row:3;overflow:visible;border:0}#channels{grid-template-columns:repeat(2,minmax(0,1fr))}.backup-divider{grid-column:1/-1}.channel{min-height:44px;font-size:13px}.actions>*{min-height:36px}}
+@media(max-width:1000px) and (orientation:landscape) and (pointer:coarse){.viewer{grid-template-columns:clamp(145px,24vw,190px) minmax(0,1fr)}header{padding:5px 10px}.channel{font-size:13px}}
+@media(orientation:portrait){.screen.phone-fullscreen .rotate-hint{display:block;position:absolute;bottom:12px;left:10%;width:80%;text-align:center;background:#111827;padding:8px;border-radius:8px;pointer-events:none}}
+.tv-device .viewer{grid-template-columns:clamp(210px,19vw,340px) minmax(0,1fr)}.tv-device .channel{min-height:46px;font-size:18px}.tv-device .actions>*{font-size:16px}.tv-device #fullscreen-menu-button{width:40px;height:40px}.tv-device #fullscreen-channel-list{top:45px;width:250px}.tv-device .viewer.sidebar-collapsed{grid-template-columns:1fr}
+/* Phone-only: suppress touch feedback and focus rings; retain TV/desktop focus. */
+.phone-device, .phone-device *{-webkit-tap-highlight-color:transparent}
+.phone-device :focus,.phone-device :focus-visible{outline:none!important;outline-offset:0!important}
+.screen .mobile-exit{display:none!important}
 </style>
 </head>
 <body>
@@ -257,8 +27,8 @@
     <div class="actions">
       <button id="sidebar-toggle" type="button" aria-controls="channel-sidebar" aria-expanded="true" hidden>Hide channels</button>
       <button id="play-pause" type="button" title="Pause live stream">Pause</button>
-      <button id="fullscreen" type="button" hidden>Full screen</button>
-      <a id="android-settings" href="intent:#Intent;action=android.intent.action.MAIN;component=com.android.settings/.Settings$MoreConnectionSettingsActivity;end" hidden>Settings</a>
+      <button id="fullscreen" type="button" title="Use this button for fullscreen with channel switching" hidden>Full screen</button>
+      <a id="android-settings" href="intent:#Intent;action=android.intent.action.MAIN;component=com.android.settings/.Settings$MoreConnectionSettingsActivity;end" aria-label="Settings" title="Settings" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m10 2-.6 2.5-2 .9-2.2-1.3-2.8 2.8 1.3 2.2-.9 2L.5 12l2.3 1 .9 2-1.3 2.2 2.8 2.8 2.2-1.3 2 .9L10 22h4l.6-2.4 2-.9 2.2 1.3 2.8-2.8-1.3-2.2.9-2 2.3-1-2.3-.9-.9-2 1.3-2.2-2.8-2.8-2.2 1.3-2-.9L14 2Z"/></svg></a>
     </div>
   </header>
   <nav id="channel-sidebar" aria-labelledby="channel-list-title">
@@ -284,18 +54,19 @@
   </nav>
   <section id="video-screen" class="screen" aria-label="Video player">
     <div class="video-stage">
-      <iframe id="player" sandbox="allow-scripts allow-same-origin" src="https://giotv-6op.pages.dev/pind?id=471" title="Sony SAB player" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <iframe id="player" sandbox="allow-scripts allow-same-origin" src="https://giotv-6op.pages.dev/pind?id=471" title="Sony SAB player" allow="autoplay; fullscreen 'none'; encrypted-media; picture-in-picture"></iframe>
     </div>
       <div class="fullscreen-channels" role="group" aria-label="Fullscreen channel controls">
-        <details id="fullscreen-channel-menu">
-          <summary class="channel" aria-label="Open or close channel sidebar" title="Channels">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
-              <path d="M5 6h14M5 12h14M5 18h14"/>
-            </svg>
-          </summary>
-          <ul id="fullscreen-channel-list"></ul>
-        </details>
+        <div id="fullscreen-channel-menu">
+          <button type="button" id="fullscreen-menu-button" aria-label="Open channel menu" aria-expanded="false" aria-controls="fullscreen-channel-list" title="Channels">
+            <span class="hamburger-lines" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+          </button>
+          <ul id="fullscreen-channel-list" hidden></ul>
+        </div>
       </div>
+      <p class="rotate-hint" role="status">Rotate your phone for landscape viewing.</p>
       <div class="actions mobile-exit">
         <button id="mobile-exit" type="button">Exit full screen</button>
       </div>
@@ -320,8 +91,11 @@
   const videoScreen = document.getElementById('video-screen');
   const fullscreen = document.getElementById('fullscreen');
 
-  const isPhone = navigator.userAgentData?.mobile === true ||
-    /Mobi|iPhone|iPod/i.test(navigator.userAgent);
+  const isTV = /Smart-TV|SMART TV|Tizen|Web0S|webOS|HbbTV|BRAVIA|GoogleTV|Android TV|AFT|TV Safari/i.test(navigator.userAgent);
+  document.documentElement.classList.toggle("tv-device", isTV);
+  const isPhone = !isTV && ( navigator.userAgentData?.mobile === true ||
+    /Android|Mobi|iPhone|iPod/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 760));
   const phoneLayout = window.matchMedia('(max-width:760px) and (orientation:portrait), (max-width:1000px) and (orientation:landscape) and (pointer:coarse)');
   function syncPhoneLayout() {
     sidebarToggle.hidden = isPhone || phoneLayout.matches;
@@ -377,59 +151,233 @@
     channel.addEventListener('click', () => selectChannel(index));
     fullscreenChannels[index].addEventListener('click', () => {
       selectChannel(index);
-      fullscreenMenu.open = false;
-      fullscreenMenu.querySelector('summary').focus();
+      setChannelMenu(false);
+      document.getElementById('fullscreen-menu-button').focus({preventScroll: true});
     });
   });
 
-  fullscreenMenu.addEventListener('toggle', () => {
-    if (fullscreenMenu.open) fullscreenChannels[activeIndex]?.scrollIntoView({block:'nearest'});
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && fullscreenMenu.open) { fullscreenMenu.open = false; fullscreenMenu.querySelector('summary').focus(); }
-  });
-  const mobileInput = window.matchMedia('(hover: none) and (pointer: coarse)');
-  const canFullscreen = document.fullscreenEnabled && videoScreen.requestFullscreen;
-  const mobileExit = document.getElementById('mobile-exit');
-
-  const usePhoneFullscreen = isPhone || mobileInput.matches;
-  if (usePhoneFullscreen) {
-    player.removeAttribute('allowfullscreen');
-    player.setAttribute('allow', 'autoplay; fullscreen \'none\'; encrypted-media; picture-in-picture');
+  function setChannelMenu(open) {
+    fullscreenList.hidden = !open;
+    document.getElementById('fullscreen-menu-button').setAttribute('aria-expanded', String(open));
+    if (open) { fullscreenList.scrollTop = Math.max(0, fullscreenChannels[activeIndex].offsetTop - 60); if (isTV) fullscreenChannels[activeIndex].focus(); }
   }
-  mobileExit.addEventListener('click', () => {
+  document.getElementById('fullscreen-menu-button').addEventListener('click', () => setChannelMenu(fullscreenList.hidden));
+  const mobileInput = window.matchMedia('(hover: none) and (pointer: coarse)');
+
+  // A cross-origin iframe that enters its own fullscreen becomes the browser's
+  // topmost fullscreen element, so parent controls cannot be drawn above it.
+  // On phones, reserve fullscreen for our outer player container. Desktop keeps
+  // the iframe's original fullscreen permission and behaviour unchanged.
+  function enforceOuterPlayerFullscreen() {
+    if (!(!isTV && (isPhone || phoneLayout.matches || mobileInput.matches))) return;
+    player.removeAttribute('allowfullscreen');
+    player.setAttribute(
+      'allow',
+      "autoplay; fullscreen 'none'; encrypted-media; picture-in-picture"
+    );
+  }
+  enforceOuterPlayerFullscreen();
+  mobileInput.addEventListener?.('change', enforceOuterPlayerFullscreen);
+
+  const mobileExit = document.getElementById('mobile-exit');
+  function syncExitControl() {
+    const phone = !isTV && (isPhone || phoneLayout.matches || mobileInput.matches);
+    document.documentElement.classList.toggle('phone-device', phone);
+    mobileExit.closest('.mobile-exit').hidden = true;
+    mobileExit.hidden = true;
+  }
+  syncExitControl();
+  phoneLayout.addEventListener?.('change', syncExitControl);
+  mobileInput.addEventListener?.('change', syncExitControl);
+  window.addEventListener('resize', syncExitControl);
+  const menuToggle = document.getElementById('fullscreen-menu-button');
+  const nativeRequest = typeof videoScreen.requestFullscreen === 'function';
+  let fullscreenSession = null;
+  let pendingHistoryBack = false;
+  let sessionCounter = 0;
+
+  function unlockOrientation() {
+    try {
+      window.screen.orientation?.unlock?.();
+    } catch (_) {
+      // Unlock may be unavailable or prohibited.
+    }
+  }
+
+  function setFullscreenLayout(session) {
+    syncExitControl();
+    if (session.phone || session.mode === 'fallback') {
+      document.documentElement.classList.add('feather-fullscreen');
+      document.body.classList.add('feather-fullscreen');
+    }
+    videoScreen.classList.add('active-fullscreen');
+    videoScreen.classList.toggle('phone-fullscreen', session.phone);
+    videoScreen.classList.toggle('mobile-fullscreen', session.mode === 'fallback');
+  }
+
+  function cleanUpFullscreen(session) {
+    if (fullscreenSession !== session) return;
+    fullscreenSession = null;
+    setChannelMenu(false);
+    videoScreen.classList.remove('mobile-fullscreen', 'phone-fullscreen', 'active-fullscreen', 'fallback-no-history');
+    document.documentElement.classList.remove('feather-fullscreen');
     document.body.classList.remove('feather-fullscreen');
-    videoScreen.classList.remove('mobile-fullscreen');
-    fullscreenMenu.open = false;
-    fullscreen.focus();
+    if (session.phone) unlockOrientation();
+    if (!fullscreen.hidden) fullscreen.focus({preventScroll: true});
+  }
+
+  // A same-URL history entry gives Android Back a way to dismiss the
+  // in-page fallback. Native fullscreen handles Back itself.
+  function addFallbackHistory(session) {
+    try {
+      session.historyKey = 'feather-' + Date.now() + '-' + (++sessionCounter);
+      history.pushState(
+        {...history.state, featherFullscreen: session.historyKey}, '', location.href
+      );
+    } catch (_) {
+      session.historyKey = null;
+      // If history is unavailable, do not trap the user in the fallback.
+      videoScreen.classList.add('fallback-no-history');
+    }
+  }
+
+  function removeFallbackHistory(session) {
+    if (session.historyKey && history.state?.featherFullscreen === session.historyKey) {
+      pendingHistoryBack = true;
+      try {
+        history.back();
+      } catch (_) {
+        pendingHistoryBack = false;
+      }
+    }
+  }
+
+  window.addEventListener('popstate', () => {
+    pendingHistoryBack = false;
+    const session = fullscreenSession;
+    if (session?.mode === 'fallback' && session.historyKey &&
+        history.state?.featherFullscreen !== session.historyKey) {
+      cleanUpFullscreen(session);
+    }
+  });
+
+  async function leavePlayerFullscreen() {
+    const session = fullscreenSession;
+    if (session?.mode === 'entering' || session?.exiting) return;
+    if (document.fullscreenElement === videoScreen) {
+      if (session) session.exiting = true;
+      try {
+        await document.exitFullscreen();
+      } catch (_) {
+        // If native exit fails, keep the controls available for another try.
+        if (session) session.exiting = false;
+        return;
+      }
+      if (session) cleanUpFullscreen(session);
+    } else if (session) {
+      cleanUpFullscreen(session);
+      if (session.mode === 'fallback') removeFallbackHistory(session);
+    }
+  }
+
+  mobileExit.addEventListener('click', leavePlayerFullscreen);
+  menuToggle.addEventListener('contextmenu', event => {
+    if (fullscreenSession) {
+      event.preventDefault();
+      leavePlayerFullscreen();
+    }
   });
 
   document.addEventListener('fullscreenchange', () => {
-    if (document.fullscreenElement !== videoScreen) fullscreenMenu.open = false;
+    const session = fullscreenSession;
+    if (document.fullscreenElement === videoScreen) {
+      if (session && session.mode === 'entering') {
+        session.mode = 'native';
+        setFullscreenLayout(session);
+      }
+    } else if (session?.mode === 'native' && !document.fullscreenElement) {
+      // Browser Back/Escape or OS interruption: restore the original layout.
+      cleanUpFullscreen(session);
+    }
   });
 
-  if (canFullscreen || usePhoneFullscreen) {
-    fullscreen.hidden = false;
-    fullscreen.addEventListener('click', async () => {
-      if (canFullscreen && !usePhoneFullscreen) {
-        try {
-          await videoScreen.requestFullscreen();
-          if (mobileInput.matches && screen.orientation?.lock) {
-            await screen.orientation.lock('landscape').catch(() => {});
-          }
-          return;
-        } catch {
-          if (!mobileInput.matches) {
-            fullscreen.textContent = 'Full screen unavailable';
-            return;
-          }
-        }
+  document.addEventListener('keydown', event => {
+    if (isTV && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)) {
+      const items = Array.from(document.querySelectorAll(fullscreenSession ? (fullscreenList.hidden ? '#fullscreen-menu-button, #mobile-exit' : '#fullscreen-menu-button, #fullscreen-channel-list button, #mobile-exit') : 'header button, header a, #channels button')).filter(el => el.getClientRects().length);
+      if (items.length) { event.preventDefault(); const i=items.indexOf(document.activeElement); const step=/Up|Left/.test(event.key)?-1:1; items[i<0?0:Math.max(0,Math.min(items.length-1,i+step))].focus(); } return;
+    }
+    if (isTV && (event.key === 'Backspace' || event.key === 'GoBack' || event.keyCode === 10009) && fullscreenSession) { event.preventDefault(); if (!fullscreenList.hidden) {setChannelMenu(false);menuToggle.focus();} else leavePlayerFullscreen(); return; }
+
+    if (event.key !== 'Escape') return;
+    if (!fullscreenList.hidden) {
+      setChannelMenu(false);
+      menuToggle.focus({preventScroll: true});
+    }
+    // The browser normally handles native fullscreen Escape itself.
+    if (fullscreenSession?.mode === 'fallback') {
+      event.preventDefault();
+      leavePlayerFullscreen();
+    }
+  });
+
+  async function requestLandscape(session) {
+    if (!session.phone || typeof window.screen.orientation?.lock !== 'function') return;
+    try {
+      await window.screen.orientation.lock('landscape');
+      // The user may have exited while the orientation request was pending.
+      if (fullscreenSession !== session && !fullscreenSession?.phone) {
+        unlockOrientation();
       }
-      document.body.classList.add('feather-fullscreen');
-      videoScreen.classList.add('mobile-fullscreen');
-      mobileExit.focus();
-    });
+    } catch (_) {
+      // Manual rotation remains available; the portrait hint explains it.
+    }
   }
+
+  function syncFullscreenAvailability() {
+    // Offer outer fullscreen on every device.
+    fullscreen.hidden = false;
+  }
+  syncFullscreenAvailability();
+  mobileInput.addEventListener?.('change', syncFullscreenAvailability);
+
+  fullscreen.addEventListener('click', async () => {
+    if (fullscreen.hidden || fullscreenSession || document.fullscreenElement || pendingHistoryBack) return;
+    const session = {
+      phone: !isTV && (isPhone || phoneLayout.matches || mobileInput.matches),
+      mode: 'entering',
+      historyKey: null
+    };
+    fullscreenSession = session;
+
+    // Must run directly from the tap to preserve browser user activation.
+    if (nativeRequest && document.fullscreenEnabled !== false) {
+      try {
+        await videoScreen.requestFullscreen({navigationUI: 'hide'});
+      } catch (_) {
+        // In-page fallback for unsupported or rejected native fullscreen.
+      }
+      if (fullscreenSession !== session) return;
+      if (document.fullscreenElement === videoScreen) {
+        session.mode = 'native';
+        setFullscreenLayout(session);
+        menuToggle.focus({preventScroll: true});
+        await requestLandscape(session);
+        return;
+      }
+      if (session.mode === 'native') {
+        cleanUpFullscreen(session);
+        return;
+      }
+    }
+
+    session.mode = 'fallback';
+    setFullscreenLayout(session);
+    addFallbackHistory(session);
+    menuToggle.focus({preventScroll: true});
+    // Some installed web apps permit orientation locking without native fullscreen.
+    await requestLandscape(session);
+  });
+
 </script>
 </body>
 </html>
