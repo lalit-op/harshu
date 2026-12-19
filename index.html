@@ -19,6 +19,8 @@
 .phone-device, .phone-device *{-webkit-tap-highlight-color:transparent}
 .phone-device :focus,.phone-device :focus-visible{outline:none!important;outline-offset:0!important}
 .screen .mobile-exit{display:none!important}
+.header-switch{margin-left:auto;min-width:110px;padding:8px 14px;background:#18365a;border:1px solid #60a5fa;border-radius:8px;color:#f8fafc;font-size:13px;font-weight:600;cursor:pointer;touch-action:manipulation}
+.channel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.channel-heading .header-switch{min-width:0;padding:6px 12px;text-decoration:none;text-align:center;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -33,7 +35,7 @@
     </div>
   </header>
   <nav id="channel-sidebar" aria-labelledby="channel-list-title">
-    <div class="channel-heading"><h2 id="channel-list-title">Channels</h2></div>
+    <div class="channel-heading"><h2 id="channel-list-title">Channels</h2><a id="dtvworld-switch" class="header-switch" href="https://dtvworld.in/" target="_self" title="Open DTV World in this tab">DTV</a></div>
     <ul id="channels">
        <li><button class="channel" type="button" data-number="01" data-url="https://giotv-6op.pages.dev/pind?id=471" aria-current="true">Sony SAB</button></li>
        <li><button class="channel" type="button" data-number="02" data-url="https://giotv-6op.pages.dev/pind?id=474">Sony Pal</button></li>
@@ -49,7 +51,30 @@
        <li><button class="channel" type="button" data-number="12" data-url="https://giotv-6op.pages.dev/pind?id=554">Discovery Kids</button></li>
        <li><button class="channel" type="button" data-number="13" data-url="https://giotv-6op.pages.dev/pind?id=815">Sonic</button></li>
        <li><button class="channel" type="button" data-number="14" data-url="https://giotv-6op.pages.dev/pind?id=816">CN</button></li>
-       <li class="backup-divider" aria-hidden="true">BACKUP CHANNELS</li>
+        <li class="backup-divider" aria-hidden="true">BACKUP CHANNEL 1</li>
+       <li><button class="channel" type="button" data-number="21" data-url="https://suniliv.pages.dev/pworld?id=sab-hd">Sony SAB 2</button></li>
+       <li><button class="channel" type="button" data-number="22" data-url="https://suniliv.pages.dev/pworld?id=sony-pal">Sony Pal 2</button></li>
+       <li><button class="channel" type="button" data-number="23" data-url="https://giotv-6op.pages.dev/pworld?id=872">Sony YAY! 2</button></li>
+       <li><button class="channel" type="button" data-number="24" data-url="https://suniliv.pages.dev/pworld?id=bbc-earth">BBC Earth</button></li>
+       <li><button class="channel" type="button" data-number="25" data-url="https://suniliv.pages.dev/pworld?id=sony-max-hd">Sony MAX</button></li>
+       <li><button class="channel" type="button" data-number="26" data-url="https://suniliv.pages.dev/pworld?id=sony-wah">Sony Wah</button></li>
+       <li><button class="channel" type="button" data-number="27" data-url="https://suniliv.pages.dev/pworld?id=sony-hd">Sony HD</button></li>
+        <li class="backup-divider" aria-hidden="true">BACKUP CHANNEL 2</li>
+       <li><button class="channel" type="button" data-number="28" data-url="https://dtvworld.in/live-tv/channel/sony-sab-hd/300267">Sony SAB HD</button></li>
+       <li><button class="channel" type="button" data-number="29" data-url="https://dtvworld.in/live-tv/channel/sony-pal/300268">Sony Pal</button></li>
+       <li><button class="channel" type="button" data-number="30" data-url="https://dtvworld.in/live-tv/channel/disney/302071">Disney</button></li>
+       <li><button class="channel" type="button" data-number="31" data-url="https://dtvworld.in/live-tv/channel/hungama-tv/302072">Hungama TV</button></li>
+       <li><button class="channel" type="button" data-number="32" data-url="https://dtvworld.in/live-tv/channel/super-hungama/302079">Super Hungama</button></li>
+       <li><button class="channel" type="button" data-number="33" data-url="https://dtvworld.in/live-tv/channel/sony-yay/300270">Sony YAY</button></li>
+       <li><button class="channel" type="button" data-number="34" data-url="https://dtvworld.in/live-tv/channel/colors-hd/301543">Colors HD</button></li>
+       <li><button class="channel" type="button" data-number="35" data-url="https://dtvworld.in/live-tv/channel/colors-rishtey/301797">Colors Rishtey</button></li>
+       <li><button class="channel" type="button" data-number="36" data-url="https://dtvworld.in/live-tv/channel/mtv-hd/301548">MTV HD</button></li>
+       <li><button class="channel" type="button" data-number="37" data-url="https://dtvworld.in/live-tv/channel/nick/304139">Nick</button></li>
+       <li><button class="channel" type="button" data-number="38" data-url="https://dtvworld.in/live-tv/channel/nick-jr/301164">Nick Jr</button></li>
+       <li><button class="channel" type="button" data-number="39" data-url="https://dtvworld.in/live-tv/channel/discovery-kids/301581">Discovery Kids</button></li>
+       <li><button class="channel" type="button" data-number="40" data-url="https://dtvworld.in/live-tv/channel/sonic/304056">Sonic</button></li>
+       <li><button class="channel" type="button" data-number="41" data-url="https://dtvworld.in/live-tv/channel/cartoon-network/301585">Cartoon Network</button></li>
+        <li class="backup-divider" aria-hidden="true">BACKUP CHANNEL 3</li>
        <li class="backup-start"><button class="channel" type="button" data-number="15" data-url="https://suniliv.pages.dev/pind?id=sab-hd">Sony SAB 2</button></li>
        <li><button class="channel" type="button" data-number="16" data-url="https://suniliv.pages.dev/pind?id=sony-pal">Sony Pal 2</button></li>
        <li><button class="channel" type="button" data-number="17" data-url="https://giotv-6op.pages.dev/pind?id=872">Sony YAY! 2</button></li>
@@ -309,7 +334,7 @@
 
   document.addEventListener('keydown', event => {
     if (isTV && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)) {
-      const items = Array.from(document.querySelectorAll(fullscreenSession ? (fullscreenList.hidden ? '#fullscreen-menu-button, #mobile-exit' : '#fullscreen-menu-button, #fullscreen-channel-list button, #mobile-exit') : 'header button, header a, #channels button')).filter(el => el.getClientRects().length);
+      const items = Array.from(document.querySelectorAll(fullscreenSession ? (fullscreenList.hidden ? '#fullscreen-menu-button, #mobile-exit' : '#fullscreen-menu-button, #fullscreen-channel-list button, #mobile-exit') : 'header button, header a, #dtvworld-switch, #channels button')).filter(el => el.getClientRects().length);
       if (items.length) { event.preventDefault(); const i=items.indexOf(document.activeElement); const step=/Up|Left/.test(event.key)?-1:1; items[i<0?0:Math.max(0,Math.min(items.length-1,i+step))].focus(); } return;
     }
     if (isTV && (event.key === 'Backspace' || event.key === 'GoBack' || event.keyCode === 10009) && fullscreenSession) { event.preventDefault(); if (!fullscreenList.hidden) {setChannelMenu(false);menuToggle.focus();} else leavePlayerFullscreen(); return; }
